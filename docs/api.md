@@ -21,6 +21,8 @@ Base path is `/api/v1`. Auth is `Authorization: Bearer <jwt>`. Errors use `{"det
 | PATCH | /api/v1/findings/{id}/status | reviewer, admin | {to_status, reason?}; waiving needs a reason |
 | PATCH | /api/v1/findings/{id} | reviewer, admin | {assignee_id?, is_false_positive?} |
 | POST | /api/v1/findings/{id}/comments | reviewer, admin, annotator | Add a comment |
+| POST | /api/v1/findings/{id}/ai-suggestion | reviewer, admin; rate-limited | Optional AI triage suggestion (stored, never applied automatically) |
+| POST | /api/v1/ai-suggestions/{id}/decision | reviewer, admin | {accept: bool}; accepting applies the status through the state machine |
 | GET | /api/v1/reports/{run_id}?format=csv\|json&<same filters> | any | Export with run_id, dataset version, rule-set version and generated_at |
 | GET | /api/v1/dashboard | any | Aggregates for the dashboard |
 | GET | /api/v1/audit-events | admin | Paginated audit log |

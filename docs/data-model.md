@@ -18,6 +18,7 @@ erDiagram
   qa_runs ||--o{ qa_findings : yields
   qa_findings ||--o{ reviews : "status history"
   qa_findings ||--o{ comments : has
+  qa_findings ||--o{ ai_suggestions : "optional AI triage"
   users ||--o{ audit_events : performs
 ```
 
@@ -40,6 +41,7 @@ erDiagram
 | qa_findings | id, qa_run_id, rule_id, severity, frame_index, object_key, track_key, measured_value, threshold, explanation, suggested_action, is_heuristic, status, assignee_id, is_false_positive, waive_reason, updated_at | indexes: (qa_run_id, status), (qa_run_id, severity), rule_id |
 | reviews | id, finding_id, from_status, to_status, reason, actor_id, created_at | append-only |
 | comments | id, finding_id, author_id, body, created_at | |
+| ai_suggestions | id, finding_id, provider, model, suggested_status, likely_false_positive, confidence, rationale, evidence_refs JSONB, latency_ms, input_tokens, output_tokens, decision (pending/accepted/dismissed), decided_by, created_at | output JSONB is schema-validated |
 | audit_events | id, actor_id, action, entity_type, entity_id, details JSONB, created_at | append-only; index (entity_type, entity_id) |
 
 ## Reproducibility

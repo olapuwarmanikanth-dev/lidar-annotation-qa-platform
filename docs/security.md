@@ -16,6 +16,7 @@ User accounts, annotation datasets (synthetic in the demo), review decisions, au
 | Tampering with history | `reviews` and `audit_events` are append-only, with no update/delete routes | test_audit.py |
 | Expensive operations (DoS) | QA runs rate-limited; caps on frames and objects per import | test_ratelimit.py |
 | XSS stealing the token | React escaping; strict CSP header; token kept in memory/sessionStorage with short expiry | header test |
+| Prompt injection via annotation text (AI assist) | Annotation fields passed as JSON data; model has no tools; output schema-validated; reviewer must confirm | test_ai_triage.py |
 | Committed secrets | `.env` git-ignored; `.env.example` holds placeholders only; gitleaks in CI | CI |
 
 ## Data policy

@@ -62,7 +62,7 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-033 | Never expose file paths or secrets; files kept outside the web root | storage under `DATA_DIR` | — | — | API response test | security.md | TODO |
 | REQ-034 | Audit imports, rule changes, reviews and exports; rate-limit login and expensive operations | be/services/audit.py, be/core/ratelimit.py | Audit log page | audit_events | t/test_audit.py, t/test_ratelimit.py | security.md | TODO |
 | REQ-035 | Synthetic or public data only | generator | — | — | secret/data scan in CI | README | TODO |
-| REQ-036 | AI suggestions optional and reviewer-confirmed (future) | — | — | — | — | Roadmap | NOT IMPLEMENTED (v1 is rule-based only) |
+| REQ-036 | AI suggestions optional, explainable and reviewer-confirmed; rule-based QA stays the baseline | be/ai/{provider,mock_provider,anthropic_provider,triage}.py | POST /findings/{id}/ai-suggestion; "AI suggestion" card with Accept / Dismiss | ai_suggestions | t/test_ai_triage.py (mock provider, schema validation, prompt-injection fixture, no auto status change) | ai-assist.md | TODO |
 
 ## Testing and delivery
 
@@ -75,8 +75,9 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-041 | Frontend tests: filters, review, error states, responsive layout | frontend vitest | TODO |
 | REQ-042 | CI runs lint, type checks, unit tests and integration tests against a temporary Postgres | .github/workflows/ci.yml | TODO |
 | REQ-043 | Dockerfile and compose, migrations, seed data, reset process | Dockerfile, compose.yaml, scripts/ | TODO |
+| REQ-049 | MIT LICENSE file | LICENSE | DONE |
 | REQ-044 | README, architecture, ERD, API docs, rule catalogue, case study, limitations | docs/ | PARTIAL (Phase 1 docs) |
 | REQ-045 | Screenshots or demo of import → view → QA → review → report | docs/screenshots (Playwright) | TODO |
-| REQ-046 | Live deployment, linked only after it is verified | — | BLOCKED (needs a hosting account; decide in Phase 7) |
+| REQ-046 | Live deployment, linked only after it is verified | Render (API + static frontend) + Neon (Postgres), free tiers; render.yaml | TODO (Phase 7; user creates accounts with GitHub login) |
 | REQ-047 | Accessible UI states: loading, empty, success, validation error, server error, mobile | fe/components/states | TODO |
 | REQ-048 | Structured logs, pagination, health and readiness | be/core/logging.py | TODO |

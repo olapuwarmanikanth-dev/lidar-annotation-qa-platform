@@ -8,6 +8,7 @@ flowchart LR
   API --> SVC[Services<br/>import · QA · review · reports · audit]
   SVC --> QA[QA engine<br/>pure functions, versioned rule set]
   SVC --> DB[(PostgreSQL 16)]
+  SVC -.optional.-> AI[AI triage adapter<br/>mock | anthropic]
   SVC --> FS[(DATA_DIR<br/>immutable uploads,<br/>content-addressed)]
 ```
 
@@ -21,6 +22,7 @@ It is a single deployable backend plus a static frontend, with no microservices.
 | `backend/app/importers` | Parse JSON/CSV, structural validation, build the import summary |
 | `backend/app/qa` | Rule implementations, rule registry, engine runner. No I/O |
 | `backend/app/services` | Orchestration: storage, import runs, QA runs, review state machine, reports, audit |
+| `backend/app/ai` | Optional provider-agnostic AI triage: mock and Anthropic providers, strict output schema. Suggestions only |
 | `backend/app/db` | SQLAlchemy 2.0 models, session, Alembic migrations |
 | `backend/app/core` | Config (pydantic-settings), security (JWT, password hashing), rate limiting, logging |
 | `frontend/src` | Pages: Login, Dashboard, Datasets, Import, Viewer, Findings, Rule sets, Audit, SOP |
