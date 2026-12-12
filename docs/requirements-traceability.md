@@ -1,0 +1,82 @@
+# Requirements Traceability Matrix — Project 1
+
+Source: Portfolio Master Blueprint, Project 1 and the common standards. Status values: `TODO`, `PARTIAL`, `DONE`, `BLOCKED`, `NOT IMPLEMENTED`.
+Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
+
+## A. Dataset and import
+
+| ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
+|---|---|---|---|---|---|---|---|
+| REQ-001 | Documented JSON and CSV formats plus a normalized schema | be/importers/{json,csv}_importer.py | POST /datasets/import | — | t/test_importers.py | annotation-schema.md | TODO |
+| REQ-002 | Public-format adapters only after their schemas are verified | — (roadmap) | — | — | — | README Roadmap | NOT IMPLEMENTED (by design in v1) |
+| REQ-003 | Upload limits on size and type | be/api/datasets.py, be/core/config.py | Import page error state | — | t/test_api_datasets.py::limits | security.md | TODO |
+| REQ-004 | Validate schema, required fields, units, frame IDs, class names, timestamps and duplicate IDs | be/importers/validate.py (structural); QA rules (semantic) | Import summary | import_runs.summary | t/test_importers.py | annotation-schema.md | TODO |
+| REQ-005 | Synthetic scenes covering car, pedestrian, cyclist, sign and lane objects, clearly labelled | scripts/generate_synthetic.py | Banner on dataset | datasets.is_synthetic | t/test_generator.py | README | TODO |
+| REQ-006 | Import summary: accepted, rejected, warnings, frames, objects, classes, reasons | be/importers/summary.py | Import result panel | import_runs.summary (JSONB) | t/test_importers.py | api.md | TODO |
+| REQ-007 | Original upload immutable; normalized output stored separately; import version and checksum recorded | be/services/storage.py | — | dataset_versions.source_sha256, importer_version | t/test_storage.py | data-model.md | TODO |
+
+## B. 3D viewer
+
+| ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
+|---|---|---|---|---|---|---|---|
+| REQ-008 | Render the scene (synthetic points plus boxes) with orbit, pan, zoom, reset and top/front/side views | fe/viewer/SceneViewer.tsx (react-three-fiber) | Viewer page | — | fe viewer controls test | README | TODO |
+| REQ-009 | Boxes show class, object ID, confidence, frame and track | fe/viewer/Box3D.tsx | Viewer | — | fe test | — | TODO |
+| REQ-010 | Toggles for points, boxes, labels, axes, grid and per-class visibility; legend and colour map | fe/viewer/ViewerToolbar.tsx, Legend.tsx | Viewer | — | fe toggle test | — | TODO |
+| REQ-011 | Selecting an object shows its metadata in a side panel | fe/viewer/ObjectPanel.tsx | Viewer | — | fe test | — | TODO |
+| REQ-012 | Lightweight viewer is clearly labelled and its limits documented | Viewer banner | Viewer | — | manual | README Limitations | TODO |
+
+## C. QA rule engine
+
+| ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
+|---|---|---|---|---|---|---|---|
+| REQ-013 | Invalid class, malformed or non-positive dimensions, non-finite values, out-of-range coordinates | be/qa/rules/{class_taxonomy,dimensions,range}.py; non-finite rejected at import | Findings | qa_findings | t/qa/test_rules_*.py | qa-rule-catalogue.md | TODO |
+| REQ-014 | Duplicate object ID in a frame, missing track ID, inconsistent class within a track, broken frame sequence | be/qa/rules/{duplicates,tracks,sequence}.py | Findings | — | t/qa/ | catalogue | TODO |
+| REQ-015 | Abrupt size, position and yaw change between consecutive frames (configurable) | be/qa/rules/temporal.py | Findings | qa_rules.params | t/qa/test_rules_temporal.py | catalogue | TODO |
+| REQ-016 | Boundary-drift heuristic, labelled as a review warning | be/qa/rules/drift.py | Findings show "heuristic" tag | — | t/qa/ | catalogue | TODO |
+| REQ-017 | Overlap and suspicious-duplicate boxes, with thresholds and exclusions | be/qa/rules/overlap.py (BEV IoU) | Findings | params.exclude_class_pairs | t/qa/ | catalogue | TODO |
+| REQ-018 | Frame consistency, required attributes, allowed taxonomy, SOP rule set | be/qa/rules/attributes.py, taxonomy in rule-set config | Findings | qa_rule_sets.config | t/qa/ | annotation-schema.md | TODO |
+| REQ-019 | Each finding carries severity, rule ID, object/frame reference, measured value, threshold, explanation and suggested action | be/qa/models.py Finding | Findings table and detail | qa_findings columns | t/qa/test_finding_shape.py | api.md | TODO |
+| REQ-020 | Rule enable/disable, thresholds, severity levels, rule versioning | be/services/rulesets.py | Rule settings page (admin) | qa_rule_sets (immutable versions), qa_rules | t/test_api_rulesets.py | catalogue | TODO |
+
+## D. Workflow and reporting
+
+| ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
+|---|---|---|---|---|---|---|---|
+| REQ-021 | Entities: projects, datasets, import runs, frames, objects, QA runs, findings, reviews | be/db/models.py | — | all tables | t/test_models.py | data-model.md | TODO |
+| REQ-022 | Statuses New, In Review, Accepted, Rejected, Fixed, Waived; record who changed status and when | be/services/review.py (state machine) | Finding detail | reviews, audit_events | t/test_review_transitions.py | api.md | TODO |
+| REQ-023 | Comment, assign owner, mark false positive, waive with mandatory reason, export | be/api/findings.py | Finding detail | comments, qa_findings.assignee_id, is_false_positive | t/test_api_findings.py | api.md | TODO |
+| REQ-024 | Dashboard: total objects, errors by severity, rule and class, frame pass rate, trend by import, reviewer workload | be/api/dashboard.py | Dashboard page | aggregate queries | t/test_api_dashboard.py | — | TODO |
+| REQ-025 | CSV and JSON export with run ID, dataset version, rule-set version and timestamp; respects displayed filters | be/services/reports.py | GET /reports/{run_id}, Export button | — | t/test_reports.py | api.md | TODO |
+| REQ-026 | Sample SOP checklist and calibration review page; the heuristic score is not called an industry metric | fe/pages/SopPage.tsx, docs/sop-checklist.md | SOP page | — | manual | sop-checklist.md | TODO |
+
+## Data, API and security
+
+| ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
+|---|---|---|---|---|---|---|---|
+| REQ-027 | Tables listed in the blueprint | be/db/models.py plus Alembic | — | migration 0001 | t/test_migrations.py | data-model.md | TODO |
+| REQ-028 | Documented coordinate convention; JSONB only where justified; indexes on project, dataset, frame, class and track | models | — | indexes | migration test | data-model.md | TODO |
+| REQ-029 | Endpoints listed in the blueprint plus /health, /ready and OpenAPI | be/api/* | /docs | — | t/test_api_*.py | api.md | TODO |
+| REQ-030 | Optional background queue for large imports | — | — | — | — | README Roadmap | NOT IMPLEMENTED (v1 is synchronous with a size cap) |
+| REQ-031 | Auth plus RBAC: admin, annotator, reviewer, viewer | be/core/security.py, deps.py | Login page | users, roles | t/test_permissions.py | security.md | TODO |
+| REQ-032 | Reject path traversal, oversize, unsupported formats and unsafe deserialization | be/services/storage.py (content-addressed names), json.loads only | — | — | t/test_upload_security.py | security.md | TODO |
+| REQ-033 | Never expose file paths or secrets; files kept outside the web root | storage under `DATA_DIR` | — | — | API response test | security.md | TODO |
+| REQ-034 | Audit imports, rule changes, reviews and exports; rate-limit login and expensive operations | be/services/audit.py, be/core/ratelimit.py | Audit log page | audit_events | t/test_audit.py, t/test_ratelimit.py | security.md | TODO |
+| REQ-035 | Synthetic or public data only | generator | — | — | secret/data scan in CI | README | TODO |
+| REQ-036 | AI suggestions optional and reviewer-confirmed (future) | — | — | — | — | Roadmap | NOT IMPLEMENTED (v1 is rule-based only) |
+
+## Testing and delivery
+
+| ID | Requirement | Implementation | Status |
+|---|---|---|---|
+| REQ-037 | Unit tests per rule: valid, invalid, edge and threshold-boundary cases | t/qa/ | TODO |
+| REQ-038 | Importer tests: malformed input, missing fields, units, duplicates, large-file limit | t/test_importers.py | TODO |
+| REQ-039 | API tests: permissions, pagination, validation, transitions, audit | t/test_api_*.py | TODO |
+| REQ-040 | Deterministic test: same dataset and same rule-set version give the same findings | t/qa/test_determinism.py | TODO |
+| REQ-041 | Frontend tests: filters, review, error states, responsive layout | frontend vitest | TODO |
+| REQ-042 | CI runs lint, type checks, unit tests and integration tests against a temporary Postgres | .github/workflows/ci.yml | TODO |
+| REQ-043 | Dockerfile and compose, migrations, seed data, reset process | Dockerfile, compose.yaml, scripts/ | TODO |
+| REQ-044 | README, architecture, ERD, API docs, rule catalogue, case study, limitations | docs/ | PARTIAL (Phase 1 docs) |
+| REQ-045 | Screenshots or demo of import → view → QA → review → report | docs/screenshots (Playwright) | TODO |
+| REQ-046 | Live deployment, linked only after it is verified | — | BLOCKED (needs a hosting account; decide in Phase 7) |
+| REQ-047 | Accessible UI states: loading, empty, success, validation error, server error, mobile | fe/components/states | TODO |
+| REQ-048 | Structured logs, pagination, health and readiness | be/core/logging.py | TODO |
