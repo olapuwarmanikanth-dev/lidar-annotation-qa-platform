@@ -1,0 +1,6 @@
+pyproject.toml
+lidar_qa.egg-info/PKG-INFO
+lidar_qa.egg-info/SOURCES.txt
+lidar_qa.egg-info/dependency_links.txt
+lidar_qa.egg-info/requires.txt
+lidar_qa.egg-info/top_level.txt

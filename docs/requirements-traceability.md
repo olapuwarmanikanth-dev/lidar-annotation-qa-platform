@@ -11,7 +11,7 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-002 | Public-format adapters only after their schemas are verified | — (roadmap) | — | — | — | README Roadmap | NOT IMPLEMENTED (by design in v1) |
 | REQ-003 | Upload limits on size and type | be/api/datasets.py, be/core/config.py | Import page error state | — | t/test_api_datasets.py::limits | security.md | TODO |
 | REQ-004 | Validate schema, required fields, units, frame IDs, class names, timestamps and duplicate IDs | be/importers/validate.py (structural); QA rules (semantic) | Import summary | import_runs.summary | t/test_importers.py | annotation-schema.md | TODO |
-| REQ-005 | Synthetic scenes covering car, pedestrian, cyclist, sign and lane objects, clearly labelled | scripts/generate_synthetic.py | Banner on dataset | datasets.is_synthetic | t/test_generator.py | README | TODO |
+| REQ-005 | Synthetic scenes covering car, pedestrian, cyclist, sign and lane objects, clearly labelled | scripts/generate_synthetic.py | Banner on dataset | datasets.is_synthetic | t/test_generator.py | README | DONE (Phase 2: app/synthetic.py, 7 tests; byte-identical per seed) |
 | REQ-006 | Import summary: accepted, rejected, warnings, frames, objects, classes, reasons | be/importers/summary.py | Import result panel | import_runs.summary (JSONB) | t/test_importers.py | api.md | TODO |
 | REQ-007 | Original upload immutable; normalized output stored separately; import version and checksum recorded | be/services/storage.py | — | dataset_versions.source_sha256, importer_version | t/test_storage.py | data-model.md | TODO |
 
@@ -53,8 +53,8 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 
 | ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
 |---|---|---|---|---|---|---|---|
-| REQ-027 | Tables listed in the blueprint | be/db/models.py plus Alembic | — | migration 0001 | t/test_migrations.py | data-model.md | TODO |
-| REQ-028 | Documented coordinate convention; JSONB only where justified; indexes on project, dataset, frame, class and track | models | — | indexes | migration test | data-model.md | TODO |
+| REQ-027 | Tables listed in the blueprint | be/db/models.py plus Alembic | — | migration 0001 | t/test_migrations.py | data-model.md | DONE (Phase 2: migration 0001, 17 tables; upgrade/downgrade tested) |
+| REQ-028 | Documented coordinate convention; JSONB only where justified; indexes on project, dataset, frame, class and track | models | — | indexes | migration test | data-model.md | PARTIAL (indexes + convention documented and tested; API usage pending) |
 | REQ-029 | Endpoints listed in the blueprint plus /health, /ready and OpenAPI | be/api/* | /docs | — | t/test_api_*.py | api.md | TODO |
 | REQ-030 | Optional background queue for large imports | — | — | — | — | README Roadmap | NOT IMPLEMENTED (v1 is synchronous with a size cap) |
 | REQ-031 | Auth plus RBAC: admin, annotator, reviewer, viewer | be/core/security.py, deps.py | Login page | users, roles | t/test_permissions.py | security.md | TODO |
@@ -74,10 +74,10 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-040 | Deterministic test: same dataset and same rule-set version give the same findings | t/qa/test_determinism.py | TODO |
 | REQ-041 | Frontend tests: filters, review, error states, responsive layout | frontend vitest | TODO |
 | REQ-042 | CI runs lint, type checks, unit tests and integration tests against a temporary Postgres | .github/workflows/ci.yml | TODO |
-| REQ-043 | Dockerfile and compose, migrations, seed data, reset process | Dockerfile, compose.yaml, scripts/ | TODO |
+| REQ-043 | Dockerfile and compose, migrations, seed data, reset process | Dockerfile, compose.yaml, scripts/ | PARTIAL (migrations, seed, reset-db done; Docker/compose in Phase 7) |
 | REQ-049 | MIT LICENSE file | LICENSE | DONE |
 | REQ-044 | README, architecture, ERD, API docs, rule catalogue, case study, limitations | docs/ | PARTIAL (Phase 1 docs) |
 | REQ-045 | Screenshots or demo of import → view → QA → review → report | docs/screenshots (Playwright) | TODO |
 | REQ-046 | Live deployment, linked only after it is verified | Render (API + static frontend) + Neon (Postgres), free tiers; render.yaml | TODO (Phase 7; user creates accounts with GitHub login) |
 | REQ-047 | Accessible UI states: loading, empty, success, validation error, server error, mobile | fe/components/states | TODO |
-| REQ-048 | Structured logs, pagination, health and readiness | be/core/logging.py | TODO |
+| REQ-048 | Structured logs, pagination, health and readiness | be/core/logging.py | PARTIAL (JSON logs, /health, /ready done and tested; pagination Phase 3) |

@@ -1,0 +1,80 @@
+[
+  {
+    "rule_id": "QA-001",
+    "frame_index": 3,
+    "object_id": "unk-01",
+    "description": "class 'vehicle_unknown' not in taxonomy"
+  },
+  {
+    "rule_id": "QA-002",
+    "frame_index": 9,
+    "object_id": "cone-02",
+    "description": "height 0"
+  },
+  {
+    "rule_id": "QA-003",
+    "frame_index": 14,
+    "object_id": "far-01",
+    "description": "cx = 180 m beyond 150 m range"
+  },
+  {
+    "rule_id": "QA-004",
+    "frame_index": 22,
+    "object_id": "cone-02",
+    "description": "object_id appears twice in frame"
+  },
+  {
+    "rule_id": "QA-005",
+    "frame_index": 27,
+    "object_id": "car-01",
+    "description": "dynamic object without track_id"
+  },
+  {
+    "rule_id": "QA-006",
+    "frame_index": 20,
+    "object_id": "ped-01",
+    "description": "track trk-ped-01 labelled cyclist once"
+  },
+  {
+    "rule_id": "QA-007",
+    "frame_index": 26,
+    "object_id": "-",
+    "description": "frame 25 missing"
+  },
+  {
+    "rule_id": "QA-008",
+    "frame_index": 18,
+    "object_id": "truck-01",
+    "description": "width 2.5 -> 3.4 m (+36%)"
+  },
+  {
+    "rule_id": "QA-009",
+    "frame_index": 30,
+    "object_id": "car-01",
+    "description": "8 m jump in one frame"
+  },
+  {
+    "rule_id": "QA-010",
+    "frame_index": 12,
+    "object_id": "car-02",
+    "description": "yaw flips by pi"
+  },
+  {
+    "rule_id": "QA-011",
+    "frame_index": 21,
+    "object_id": "cyc-01",
+    "description": "length grows 5%/frame f15-f21"
+  },
+  {
+    "rule_id": "QA-012",
+    "frame_index": 5,
+    "object_id": "car-03-ghost",
+    "description": "ghost box overlapping car-03 (f5-f6)"
+  },
+  {
+    "rule_id": "QA-013",
+    "frame_index": 8,
+    "object_id": "ped-01",
+    "description": "missing required attribute is_moving"
+  }
+]
