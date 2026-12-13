@@ -61,7 +61,7 @@ test("import → view → QA → review → report", async ({ page }) => {
 
   // Viewer from a finding
   await page.getByRole("link", { name: "3D Viewer" }).click();
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 }); // lazy three.js chunk
   await expect(page.getByText("generated")).toBeVisible();
   await page.getByRole("button", { name: "Top" }).click();
   await page.screenshot({ path: `${shots}/04-viewer.png` });
@@ -81,6 +81,23 @@ test("viewer jumps to a flagged object from a finding", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "car-03-ghost" })).toBeVisible();
   await expect(page.getByText("BEV IoU 0.79")).toBeVisible();
   await page.screenshot({ path: `${shots}/06-viewer-flagged-object.png` });
+});
+
+test("AI triage suggestion is applied only after the reviewer accepts", async ({ page }) => {
+  await login(page, "reviewer");
+  await page.goto("/findings?run_id=1&rule_id=QA-002");
+  await page.getByRole("button", { name: "QA-002" }).first().click();
+  const panel = page.getByRole("complementary", { name: "Finding detail" });
+  const card = panel.getByRole("region", { name: "AI suggestion" });
+  await card.getByRole("button", { name: "Get AI suggestion" }).click();
+  await expect(card.getByText("verify before accepting")).toBeVisible();
+  await expect(card.getByText(/height=0/)).toBeVisible();
+  await expect(panel.locator("h2").getByText("new")).toBeVisible(); // nothing applied yet
+  await page.screenshot({ path: `${shots}/08-ai-suggestion.png`, fullPage: true });
+  await card.getByRole("button", { name: "Accept suggestion" }).click();
+  await expect(card.getByText("Reviewer decision: accepted")).toBeVisible();
+  await expect(panel.locator("h2").getByText("accepted")).toBeVisible();
+  await expect(panel.getByText(/AI suggestion #\d+ accepted by reviewer/).first()).toBeVisible();
 });
 
 test("viewer role is read-only", async ({ page }) => {

@@ -192,3 +192,27 @@ export interface Dashboard {
   reviewer_workload?: Record<string, number>;
   trend?: { run_id: number; dataset_version_id: number; total: number; frame_pass_rate: number | null; started_at: string }[];
 }
+
+export interface AiStatus {
+  enabled: boolean;
+  provider: string;
+  model: string | null;
+}
+
+export interface AiSuggestion {
+  id: number;
+  finding_id: number;
+  provider: string;
+  model: string;
+  suggested_status: "accepted" | "rejected" | "in_review";
+  likely_false_positive: boolean;
+  confidence: "low" | "medium" | "high";
+  rationale: string;
+  evidence_refs: string[];
+  latency_ms: number;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  decision: "pending" | "accepted" | "dismissed";
+  decided_by: number | null;
+  created_at: string;
+}

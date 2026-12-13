@@ -27,7 +27,8 @@ class Settings(BaseSettings):
 
     ai_provider: Literal["off", "mock", "anthropic"] = "mock"
     anthropic_api_key: SecretStr | None = None
-    anthropic_model: str = "claude-haiku-5-5"
+    anthropic_model: str = "claude-opus-5-5"
+    anthropic_max_tokens: int = Field(default=4096, ge=256, le=16000)
 
     demo_password: SecretStr | None = None
     test_database_url: str | None = None

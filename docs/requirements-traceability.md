@@ -62,7 +62,7 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-033 | Never expose file paths or secrets; files kept outside the web root | storage under `DATA_DIR` | — | — | API response test | security.md | DONE (Phase 3, tested) |
 | REQ-034 | Audit imports, rule changes, reviews and exports; rate-limit login and expensive operations | be/services/audit.py, be/core/ratelimit.py | Audit log page | audit_events | t/test_audit.py, t/test_ratelimit.py | security.md | DONE (audit on import/QA/review/export/login; login 5/min, import & QA 10/min; tested) |
 | REQ-035 | Synthetic or public data only | generator | — | — | secret/data scan in CI | README | TODO |
-| REQ-036 | AI suggestions optional, explainable and reviewer-confirmed; rule-based QA stays the baseline | be/ai/{provider,mock_provider,anthropic_provider,triage}.py | POST /findings/{id}/ai-suggestion; "AI suggestion" card with Accept / Dismiss | ai_suggestions | t/test_ai_triage.py (mock provider, schema validation, prompt-injection fixture, no auto status change) | ai-assist.md | TODO |
+| REQ-036 | AI suggestions optional, explainable and reviewer-confirmed; rule-based QA stays the baseline | be/ai/{schema,context,providers,triage}.py, be/api/ai.py, fe/components/AiSuggestionCard.tsx | /ai/status, /findings/{id}/ai-suggestion(s), /ai-suggestions/{id}/decision; "AI suggestion" card with Accept / Dismiss | ai_suggestions | t/test_ai.py (23: mock, schema, evidence check, prompt-injection fixture, no auto status change, RBAC, rate limit, Anthropic adapter via mocked transport), fe aiCard.test.tsx (4), e2e AI test | ai-assist.md, screenshot 08 | DONE (no live model call verified — needs a user key) |
 
 ## Testing and delivery
 

@@ -219,3 +219,31 @@ class AuditEventOut(ORM):
     entity_id: str
     details: dict[str, Any]
     created_at: datetime
+
+
+class AiStatusOut(BaseModel):
+    enabled: bool
+    provider: str
+    model: str | None
+
+
+class AiSuggestionOut(ORM):
+    id: int
+    finding_id: int
+    provider: str
+    model: str
+    suggested_status: Literal["accepted", "rejected", "in_review"]
+    likely_false_positive: bool
+    confidence: Literal["low", "medium", "high"]
+    rationale: str
+    evidence_refs: list[str]
+    latency_ms: int
+    input_tokens: int | None
+    output_tokens: int | None
+    decision: Literal["pending", "accepted", "dismissed"]
+    decided_by: int | None
+    created_at: datetime
+
+
+class AiDecisionIn(BaseModel):
+    accept: bool

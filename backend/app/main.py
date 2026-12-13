@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api import admin, auth, datasets, qa
+from app.api import admin, ai, auth, datasets, qa
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import get_db
@@ -87,7 +87,7 @@ def create_app() -> FastAPI:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return {"status": "ready"}
 
-    for router in (auth.router, datasets.router, qa.router, admin.router):
+    for router in (auth.router, datasets.router, qa.router, ai.router, admin.router):
         app.include_router(router)
     return app
 

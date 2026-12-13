@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { download, qs, request } from "../api/client";
 import type { Finding, FindingDetail, FindingStatus, Page, QaRun, User } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
+import { AiSuggestionCard } from "../components/AiSuggestionCard";
 import { Empty, ErrorState, Loading, SeverityBadge, StatusBadge } from "../components/States";
 import { useAsync } from "../hooks/useAsync";
 
@@ -306,6 +307,15 @@ export function FindingPanel({ id, onChanged }: { id: number; onChanged: () => v
           {error}
         </div>
       )}
+
+      <AiSuggestionCard
+        findingId={f.id}
+        canAct={reviewer}
+        onApplied={() => {
+          detail.reload();
+          onChanged();
+        }}
+      />
 
       {reviewer && NEXT[f.status].length > 0 && (
         <div className="review-actions">

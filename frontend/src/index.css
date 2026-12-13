@@ -162,3 +162,8 @@ label { font-size: 0.9rem; }
 .box-label { color: #fff; background: rgba(0, 0, 0, 0.6); padding: 1px 4px; border-radius: 3px; font-size: 11px; white-space: nowrap; pointer-events: none; }
 .checklist { padding-left: 1rem; }
 .calib { margin-bottom: 1rem; }
+
+/* AI triage card */
+.ai-card { border: 1px dashed var(--border); border-radius: var(--radius); padding: 0.75rem; margin: 1rem 0; }
+.ai-card h3 { margin-top: 0; }
+.ai-card .ref { margin-right: 0.35rem; font-size: 0.8rem; }
