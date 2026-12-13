@@ -66,7 +66,9 @@ class _Acc:
     def reject(self, frame_index: Any, object_id: Any, reason: str) -> None:
         self.rejected_count += 1
         if len(self.rejected) < MAX_REJECTIONS_LISTED:
-            self.rejected.append({"frame_index": frame_index, "object_id": object_id, "reason": reason})
+            self.rejected.append(
+                {"frame_index": frame_index, "object_id": object_id, "reason": reason}
+            )
 
     def add_frame(self, frame_index: Any, timestamp_us: Any) -> bool:
         if isinstance(frame_index, bool) or not isinstance(frame_index, int) or frame_index < 0:
@@ -98,8 +100,12 @@ class _Acc:
                 object_id=o.object_id,
                 track_id=o.track_id,
                 class_name=o.class_name,
-                cx=o.center[0], cy=o.center[1], cz=o.center[2],
-                length=o.size[0], width=o.size[1], height=o.size[2],
+                cx=o.center[0],
+                cy=o.center[1],
+                cz=o.center[2],
+                length=o.size[0],
+                width=o.size[1],
+                height=o.size[2],
                 yaw=o.yaw,
                 confidence=o.confidence,
                 attributes=o.attributes,
@@ -160,6 +166,7 @@ def parse_json(data: bytes, max_frames: int, max_objects: int) -> ImportResult:
         idx = rf.get("frame_index")
         if not acc.add_frame(idx, rf.get("timestamp_us")):
             continue
+        assert isinstance(idx, int)  # guaranteed by add_frame
         objects = rf.get("objects", [])
         if not isinstance(objects, list):
             acc.reject(idx, None, "'objects' must be a list")
@@ -172,8 +179,18 @@ def parse_json(data: bytes, max_frames: int, max_objects: int) -> ImportResult:
 
 
 CSV_REQUIRED = [
-    "frame_index", "timestamp_us", "object_id", "track_id", "class_name",
-    "cx", "cy", "cz", "length", "width", "height", "yaw",
+    "frame_index",
+    "timestamp_us",
+    "object_id",
+    "track_id",
+    "class_name",
+    "cx",
+    "cy",
+    "cz",
+    "length",
+    "width",
+    "height",
+    "yaw",
 ]
 
 
@@ -202,12 +219,15 @@ def parse_csv(data: bytes, max_frames: int, max_objects: int) -> ImportResult:
             idx = int(row["frame_index"])
             ts = int(row["timestamp_us"])
         except (TypeError, ValueError):
-            acc.reject(row.get("frame_index"), row.get("object_id"),
-                       f"line {line_no}: frame_index/timestamp_us must be integers")
+            acc.reject(
+                row.get("frame_index"),
+                row.get("object_id"),
+                f"line {line_no}: frame_index/timestamp_us must be integers",
+            )
             continue
-        if idx not in acc.frames or acc.frames[idx][0] != ts:
-            if not acc.add_frame(idx, ts):
-                continue
+        is_new_frame = idx not in acc.frames or acc.frames[idx][0] != ts
+        if is_new_frame and not acc.add_frame(idx, ts):
+            continue
         try:
             raw = {
                 "object_id": row["object_id"],
@@ -218,7 +238,8 @@ def parse_csv(data: bytes, max_frames: int, max_objects: int) -> ImportResult:
                 "yaw": float(row["yaw"]),
                 "confidence": float(row["confidence"]) if row.get("confidence") else None,
                 "attributes": {
-                    k[5:]: _csv_attr(v) for k, v in row.items()
+                    k[5:]: _csv_attr(v)
+                    for k, v in row.items()
                     if k and k.startswith("attr_") and v not in (None, "")
                 },
             }

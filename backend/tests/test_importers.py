@@ -15,8 +15,15 @@ def doc(frames: list[dict]) -> bytes:  # type: ignore[type-arg]
 
 
 def good_obj(**kw: object) -> dict:  # type: ignore[type-arg]
-    o = {"object_id": "a", "track_id": "t", "class_name": "car", "center": [1, 2, 0.5],
-         "size": [4, 2, 1.5], "yaw": 0.1, "attributes": {"occlusion": "none"}}
+    o = {
+        "object_id": "a",
+        "track_id": "t",
+        "class_name": "car",
+        "center": [1, 2, 0.5],
+        "size": [4, 2, 1.5],
+        "yaw": 0.1,
+        "attributes": {"occlusion": "none"},
+    }
     o.update(kw)
     return o
 
@@ -43,8 +50,10 @@ def test_synthetic_json_and_csv_import_identically() -> None:
     ],
 )
 def test_bad_object_is_rejected_with_reason(bad: dict, reason: str) -> None:  # type: ignore[type-arg]
-    r = parse_json(doc([{"frame_index": 0, "timestamp_us": 0, "objects": [good_obj(), good_obj(**bad)]}]),
-                   **LIMITS)
+    r = parse_json(
+        doc([{"frame_index": 0, "timestamp_us": 0, "objects": [good_obj(), good_obj(**bad)]}]),
+        **LIMITS,
+    )
     assert r.summary["accepted_objects"] == 1
     assert r.summary["rejected_records"] == 1
     assert reason in r.summary["rejections"][0]["reason"]
@@ -52,13 +61,17 @@ def test_bad_object_is_rejected_with_reason(bad: dict, reason: str) -> None:  # 
 
 @pytest.mark.parametrize(
     ("fragment", "field"),
-    [(b'"center":[NaN,0,0],"size":[1,1,1],"yaw":0', "center"),
-     (b'"center":[0,0,0],"size":[1,Infinity,1],"yaw":0', "size"),
-     (b'"center":[0,0,0],"size":[1,1,1],"yaw":-Infinity', "yaw")],
+    [
+        (b'"center":[NaN,0,0],"size":[1,1,1],"yaw":0', "center"),
+        (b'"center":[0,0,0],"size":[1,Infinity,1],"yaw":0', "size"),
+        (b'"center":[0,0,0],"size":[1,1,1],"yaw":-Infinity', "yaw"),
+    ],
 )
 def test_non_finite_values_rejected(fragment: bytes, field: str) -> None:
-    raw = (b'{"schema_version":"1.0","coordinate_units":"m","frames":[{"frame_index":0,'
-           b'"timestamp_us":0,"objects":[{"object_id":"a","class_name":"car",' + fragment + b"}]}]}")
+    raw = (
+        b'{"schema_version":"1.0","coordinate_units":"m","frames":[{"frame_index":0,'
+        b'"timestamp_us":0,"objects":[{"object_id":"a","class_name":"car",' + fragment + b"}]}]}"
+    )
     r = parse_json(raw, **LIMITS)
     assert r.summary["accepted_objects"] == 0
     assert r.summary["rejected_records"] == 1
@@ -70,9 +83,18 @@ def test_non_finite_values_rejected(fragment: bytes, field: str) -> None:
     [
         (b"not json", "invalid JSON"),
         (b"[]", "must be an object"),
-        (json.dumps({"schema_version": "9", "coordinate_units": "m", "frames": []}).encode(), "schema_version"),
-        (json.dumps({"schema_version": "1.0", "coordinate_units": "ft", "frames": []}).encode(), "units"),
-        (json.dumps({"schema_version": "1.0", "coordinate_units": "m", "frames": {}}).encode(), "list"),
+        (
+            json.dumps({"schema_version": "9", "coordinate_units": "m", "frames": []}).encode(),
+            "schema_version",
+        ),
+        (
+            json.dumps({"schema_version": "1.0", "coordinate_units": "ft", "frames": []}).encode(),
+            "units",
+        ),
+        (
+            json.dumps({"schema_version": "1.0", "coordinate_units": "m", "frames": {}}).encode(),
+            "list",
+        ),
         (doc([]), "no valid frames"),
     ],
 )
@@ -82,24 +104,36 @@ def test_whole_file_failures(payload: bytes, match: str) -> None:
 
 
 def test_frame_level_validation() -> None:
-    r = parse_json(doc([
-        {"frame_index": 0, "timestamp_us": 0, "objects": [good_obj()]},
-        {"frame_index": -1, "timestamp_us": 5, "objects": []},
-        {"frame_index": 0, "timestamp_us": 999, "objects": []},     # conflicting duplicate
-        {"frame_index": 1, "timestamp_us": "x", "objects": []},
-        {"frame_index": 2, "timestamp_us": 200, "objects": [good_obj(object_id="b")]},
-        {"frame_index": 2, "timestamp_us": 200, "objects": [good_obj(object_id="c")]},  # merged
-    ]), **LIMITS)
+    r = parse_json(
+        doc(
+            [
+                {"frame_index": 0, "timestamp_us": 0, "objects": [good_obj()]},
+                {"frame_index": -1, "timestamp_us": 5, "objects": []},
+                {"frame_index": 0, "timestamp_us": 999, "objects": []},  # conflicting duplicate
+                {"frame_index": 1, "timestamp_us": "x", "objects": []},
+                {"frame_index": 2, "timestamp_us": 200, "objects": [good_obj(object_id="b")]},
+                {
+                    "frame_index": 2,
+                    "timestamp_us": 200,
+                    "objects": [good_obj(object_id="c")],
+                },  # merged
+            ]
+        ),
+        **LIMITS,
+    )
     assert [f.frame_index for f in r.frames] == [0, 2]
     assert [o.object_id for o in r.frames[1].objects] == ["b", "c"]
     reasons = " ".join(x["reason"] for x in r.summary["rejections"])
-    assert "non-negative" in reasons and "different timestamp" in reasons and "timestamp_us" in reasons
+    assert (
+        "non-negative" in reasons and "different timestamp" in reasons and "timestamp_us" in reasons
+    )
     assert any("merged" in w for w in r.summary["warnings"])
 
 
 def test_duplicate_object_ids_are_kept_for_qa() -> None:
-    r = parse_json(doc([{"frame_index": 0, "timestamp_us": 0, "objects": [good_obj(), good_obj()]}]),
-                   **LIMITS)
+    r = parse_json(
+        doc([{"frame_index": 0, "timestamp_us": 0, "objects": [good_obj(), good_obj()]}]), **LIMITS
+    )
     assert len(r.frames[0].objects) == 2
 
 
@@ -117,9 +151,9 @@ def test_csv_missing_columns_and_bad_rows() -> None:
     header = ",".join(synthetic.CSV_COLUMNS)
     rows = [
         "0,0,a,t,car,1,2,0.5,4,2,1.5,0,,none,true",
-        "0,0,b,t2,car,x,2,0.5,4,2,1.5,0,,none,true",   # bad number
+        "0,0,b,t2,car,x,2,0.5,4,2,1.5,0,,none,true",  # bad number
         "zz,0,c,t3,car,1,2,0.5,4,2,1.5,0,,none,true",  # bad frame index
-        "0,0,d,,cone,1,2,0.5,nan,2,1.5,0,,none,",      # NaN size
+        "0,0,d,,cone,1,2,0.5,nan,2,1.5,0,,none,",  # NaN size
     ]
     r = parse_csv(("\n".join([header, *rows]) + "\n").encode(), **LIMITS)
     assert [o.object_id for o in r.frames[0].objects] == ["a"]

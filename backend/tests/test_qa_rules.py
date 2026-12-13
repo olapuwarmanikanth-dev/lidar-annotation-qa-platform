@@ -3,11 +3,11 @@
 import math
 
 import pytest
+from qa_helpers import frame, obj, ruleset, synthetic_frames
 
 from app.qa.engine import ENGINE_VERSION, UnknownRuleError, run
 from app.qa.geometry import bev_iou, wrap_angle
 from app.qa.types import RuleSetSpec, RuleSpec
-from qa_helpers import frame, obj, ruleset, synthetic_frames
 
 
 def ids(findings):  # type: ignore[no-untyped-def]
@@ -23,8 +23,14 @@ def test_qa001_flags_unknown_class_only() -> None:
 # QA-002 ---------------------------------------------------------------------------------------
 @pytest.mark.parametrize(
     ("dims", "flagged"),
-    [((4.5, 1.9, 1.6), False), ((0.0, 1.9, 1.6), True), ((4.5, -1.0, 1.6), True),
-     ((25.0, 1.9, 1.6), False), ((25.001, 1.9, 1.6), True), ((1e-6, 1e-6, 1e-6), False)],
+    [
+        ((4.5, 1.9, 1.6), False),
+        ((0.0, 1.9, 1.6), True),
+        ((4.5, -1.0, 1.6), True),
+        ((25.0, 1.9, 1.6), False),
+        ((25.001, 1.9, 1.6), True),
+        ((1e-6, 1e-6, 1e-6), False),
+    ],
 )
 def test_qa002_dimension_bounds(dims: tuple[float, float, float], flagged: bool) -> None:
     o = obj(length=dims[0], width=dims[1], height=dims[2])
@@ -34,8 +40,14 @@ def test_qa002_dimension_bounds(dims: tuple[float, float, float], flagged: bool)
 # QA-003 ---------------------------------------------------------------------------------------
 @pytest.mark.parametrize(
     ("center", "flagged"),
-    [((150.0, 0.0, 0.0), False), ((150.01, 0.0, 0.0), True), ((0.0, -150.01, 0.0), True),
-     ((0.0, 0.0, -5.0), False), ((0.0, 0.0, -5.01), True), ((0.0, 0.0, 10.01), True)],
+    [
+        ((150.0, 0.0, 0.0), False),
+        ((150.01, 0.0, 0.0), True),
+        ((0.0, -150.01, 0.0), True),
+        ((0.0, 0.0, -5.0), False),
+        ((0.0, 0.0, -5.01), True),
+        ((0.0, 0.0, 10.01), True),
+    ],
 )
 def test_qa003_range_boundaries(center: tuple[float, float, float], flagged: bool) -> None:
     o = obj(cx=center[0], cy=center[1], cz=center[2])
@@ -58,13 +70,17 @@ def test_qa004_duplicate_id_in_same_frame_only() -> None:
 
 # QA-005 ---------------------------------------------------------------------------------------
 def test_qa005_dynamic_needs_track_static_does_not() -> None:
-    frames = [frame(0, obj("car", track_id=None), obj("cone", track_id=None, class_name="traffic_cone"))]
+    frames = [
+        frame(0, obj("car", track_id=None), obj("cone", track_id=None, class_name="traffic_cone"))
+    ]
     assert ids(run(frames, ruleset("QA-005"))) == [("QA-005", 0, "car")]
 
 
 # QA-006 ---------------------------------------------------------------------------------------
 def test_qa006_minority_class_frame_is_flagged() -> None:
-    frames = [frame(i, obj("p", class_name="cyclist" if i == 2 else "pedestrian")) for i in range(5)]
+    frames = [
+        frame(i, obj("p", class_name="cyclist" if i == 2 else "pedestrian")) for i in range(5)
+    ]
     fs = run(frames, ruleset("QA-006"))
     assert ids(fs) == [("QA-006", 2, "p")]
     assert "pedestrian" in fs[0].threshold
@@ -78,7 +94,10 @@ def test_qa006_consistent_track_is_clean() -> None:
 def test_qa007_gap_and_non_increasing_timestamp() -> None:
     frames = [frame(0), frame(1), frame(3), frame(4, ts=200_000)]
     fs = run(frames, ruleset("QA-007"))
-    assert [(f.frame_index, f.measured_value.split()[0]) for f in fs] == [(3, "index"), (4, "timestamp")]
+    assert [(f.frame_index, f.measured_value.split()[0]) for f in fs] == [
+        (3, "index"),
+        (4, "timestamp"),
+    ]
 
 
 def test_qa007_gap_threshold_configurable() -> None:
@@ -104,7 +123,10 @@ def test_qa008_just_above_threshold() -> None:
 def test_qa009_speed_limit_per_class() -> None:
     car = [frame(0, obj(cx=0.0)), frame(1, obj(cx=5.9))]  # 59 m/s, under 60
     assert not run(car, ruleset("QA-009"))
-    ped = [frame(0, obj(class_name="pedestrian", cx=0.0)), frame(1, obj(class_name="pedestrian", cx=0.6))]
+    ped = [
+        frame(0, obj(class_name="pedestrian", cx=0.0)),
+        frame(1, obj(class_name="pedestrian", cx=0.6)),
+    ]
     fs = run(ped, ruleset("QA-009"))  # 6 m/s > 5
     assert ids(fs) == [("QA-009", 1, "o1")]
 
@@ -176,20 +198,30 @@ def test_bev_iou_known_values() -> None:
 
 # QA-013 ---------------------------------------------------------------------------------------
 def test_qa013_missing_and_invalid_attributes() -> None:
-    frames = [frame(0,
-                    obj("ok"),
-                    obj("miss", attributes={"occlusion": "none"}),
-                    obj("bad", attributes={"occlusion": "total", "is_moving": "yes"}),
-                    obj("cone", track_id=None, class_name="traffic_cone", attributes={"occlusion": "none"}))]
+    frames = [
+        frame(
+            0,
+            obj("ok"),
+            obj("miss", attributes={"occlusion": "none"}),
+            obj("bad", attributes={"occlusion": "total", "is_moving": "yes"}),
+            obj("cone", track_id=None, class_name="traffic_cone", attributes={"occlusion": "none"}),
+        )
+    ]
     fs = run(frames, ruleset("QA-013"))
     assert sorted((f.object_key, f.measured_value.split(":")[0]) for f in fs) == [
-        ("bad", "is_moving"), ("bad", "occlusion"), ("miss", "is_moving")]
+        ("bad", "is_moving"),
+        ("bad", "occlusion"),
+        ("miss", "is_moving"),
+    ]
 
 
 # Engine ---------------------------------------------------------------------------------------
 def test_disabled_rule_produces_nothing() -> None:
     rs = ruleset()
-    rules = {k: RuleSpec(enabled=False, severity=v.severity, params=v.params) for k, v in rs.rules.items()}
+    rules = {
+        k: RuleSpec(enabled=False, severity=v.severity, params=v.params)
+        for k, v in rs.rules.items()
+    }
     assert not run(synthetic_frames(), RuleSetSpec(config=rs.config, rules=rules))
 
 
@@ -213,12 +245,23 @@ def test_every_finding_has_required_fields() -> None:  # REQ-019
 
 
 EXPECTED_SYNTHETIC = [
-    ("QA-001", 3, "unk-01"), ("QA-012", 5, "car-03-ghost"), ("QA-012", 6, "car-03-ghost"),
-    ("QA-013", 8, "ped-01"), ("QA-002", 9, "cone-02"), ("QA-010", 12, "car-02"),
-    ("QA-010", 13, "car-02"), ("QA-003", 14, "far-01"), ("QA-008", 18, "truck-01"),
-    ("QA-008", 19, "truck-01"), ("QA-006", 20, "ped-01"), ("QA-011", 21, "cyc-01"),
-    ("QA-004", 22, "cone-02"), ("QA-007", 26, None), ("QA-005", 27, "car-01"),
-    ("QA-009", 30, "car-01"), ("QA-009", 31, "car-01"),
+    ("QA-001", 3, "unk-01"),
+    ("QA-012", 5, "car-03-ghost"),
+    ("QA-012", 6, "car-03-ghost"),
+    ("QA-013", 8, "ped-01"),
+    ("QA-002", 9, "cone-02"),
+    ("QA-010", 12, "car-02"),
+    ("QA-010", 13, "car-02"),
+    ("QA-003", 14, "far-01"),
+    ("QA-008", 18, "truck-01"),
+    ("QA-008", 19, "truck-01"),
+    ("QA-006", 20, "ped-01"),
+    ("QA-011", 21, "cyc-01"),
+    ("QA-004", 22, "cone-02"),
+    ("QA-007", 26, None),
+    ("QA-005", 27, "car-01"),
+    ("QA-009", 30, "car-01"),
+    ("QA-009", 31, "car-01"),
 ]
 
 

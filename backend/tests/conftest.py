@@ -45,3 +45,6 @@ def migrated_engine(db_url: str) -> Iterator[Engine]:
     command.upgrade(cfg, "head")
     yield engine
     engine.dispose()
+
+
+from api_fixtures import api  # noqa: E402, F401  (re-exported fixture)

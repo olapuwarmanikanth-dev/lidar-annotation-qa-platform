@@ -10,9 +10,19 @@ from app.qa.defaults import DEFAULT_RULES, RULE_SET_CONFIG
 from app.qa.types import Frame, Obj, RuleSetSpec, RuleSpec
 
 
-def obj(object_id: str = "o1", track_id: str | None = "t1", class_name: str = "car", **kw: Any) -> Obj:
-    base: dict[str, Any] = dict(cx=10.0, cy=0.0, cz=0.8, length=4.5, width=1.9, height=1.6, yaw=0.0,
-                                attributes={"occlusion": "none", "is_moving": True})
+def obj(
+    object_id: str = "o1", track_id: str | None = "t1", class_name: str = "car", **kw: Any
+) -> Obj:
+    base: dict[str, Any] = dict(
+        cx=10.0,
+        cy=0.0,
+        cz=0.8,
+        length=4.5,
+        width=1.9,
+        height=1.6,
+        yaw=0.0,
+        attributes={"occlusion": "none", "is_moving": True},
+    )
     base.update(kw)
     return Obj(object_id=object_id, track_id=track_id, class_name=class_name, **base)
 

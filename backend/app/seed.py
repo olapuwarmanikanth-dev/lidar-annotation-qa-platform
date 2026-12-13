@@ -100,10 +100,41 @@ def seed_all(demo_password: str | None = None) -> None:
     with get_sessionmaker()() as db:
         seed_roles_and_users(db, password)
         seed_default_rule_set(db)
-        seed_demo_project(db)
+        project = seed_demo_project(db)
         db.commit()
+        seeded = seed_demo_dataset(db, project)
     logger.info("seed complete")
-    print("seed complete: roles, demo users, default rule set v1, demo project")
+    print(
+        "seed complete: roles, demo users, default rule set v1, demo project"
+        + (", synthetic dataset + QA run" if seeded else "")
+    )
+
+
+def seed_demo_dataset(db: Session, project: Project) -> bool:
+    """Import the synthetic scene and run QA once, so the demo opens with data."""
+    from app import synthetic
+    from app.db.models import Dataset
+    from app.services import imports, qa_runs
+
+    if db.scalar(select(Dataset).where(Dataset.project_id == project.id)) is not None:
+        return False
+    admin = db.scalar(select(User).where(User.email == DEMO_USERS[0][0]))
+    rule_set = seed_default_rule_set(db)
+    assert admin is not None
+    data = synthetic.scene_to_json(synthetic.generate_scene()).encode()
+    run = imports.import_file(
+        db,
+        get_settings(),
+        admin,
+        project.id,
+        "synthetic-urban-001",
+        "synthetic-urban-001.json",
+        data,
+        is_synthetic=True,
+    )
+    assert run.dataset_version_id is not None
+    qa_runs.execute(db, admin, run.dataset_version_id, rule_set.id)
+    return True
 
 
 def reset_database() -> None:

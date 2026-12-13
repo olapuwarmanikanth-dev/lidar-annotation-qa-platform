@@ -1,18 +1,30 @@
 """FastAPI application entry point."""
 
 import logging
+import time
+import uuid
+from collections.abc import Awaitable, Callable
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api import admin, auth, datasets, qa
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import get_db
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("app")
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+}
+DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
 
 
 def create_app() -> FastAPI:
@@ -30,6 +42,38 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    @app.middleware("http")
+    async def request_context(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        request_id = uuid.uuid4().hex[:12]
+        start = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            logger.exception(
+                "unhandled error", extra={"request_id": request_id, "path": request.url.path}
+            )
+            response = JSONResponse(
+                status_code=500,
+                content={"detail": "Internal server error", "request_id": request_id},
+            )
+        if not request.url.path.startswith(DOCS_PATHS):
+            for k, v in SECURITY_HEADERS.items():
+                response.headers.setdefault(k, v)
+        response.headers["X-Request-ID"] = request_id
+        logger.info(
+            "request",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "ms": round((time.perf_counter() - start) * 1000, 1),
+            },
+        )
+        return response
+
     @app.get("/health", tags=["ops"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -43,6 +87,8 @@ def create_app() -> FastAPI:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return {"status": "ready"}
 
+    for router in (auth.router, datasets.router, qa.router, admin.router):
+        app.include_router(router)
     return app
 
 
