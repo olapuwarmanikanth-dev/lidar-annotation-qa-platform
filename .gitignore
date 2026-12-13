@@ -28,3 +28,6 @@ Thumbs.db
 .idea/
 *.egg-info/
 build/
+data-e2e/
+frontend/test-results/
+frontend/playwright-report/

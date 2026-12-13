@@ -19,11 +19,11 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 
 | ID | Requirement | Implementation | API / UI | DB | Test | Docs | Status |
 |---|---|---|---|---|---|---|---|
-| REQ-008 | Render the scene (synthetic points plus boxes) with orbit, pan, zoom, reset and top/front/side views | fe/viewer/SceneViewer.tsx (react-three-fiber) | Viewer page | — | fe viewer controls test | README | TODO |
-| REQ-009 | Boxes show class, object ID, confidence, frame and track | fe/viewer/Box3D.tsx | Viewer | — | fe test | — | TODO |
-| REQ-010 | Toggles for points, boxes, labels, axes, grid and per-class visibility; legend and colour map | fe/viewer/ViewerToolbar.tsx, Legend.tsx | Viewer | — | fe toggle test | — | TODO |
-| REQ-011 | Selecting an object shows its metadata in a side panel | fe/viewer/ObjectPanel.tsx | Viewer | — | fe test | — | TODO |
-| REQ-012 | Lightweight viewer is clearly labelled and its limits documented | Viewer banner | Viewer | — | manual | README Limitations | TODO |
+| REQ-008 | Render the scene (synthetic points plus boxes) with orbit, pan, zoom, reset and top/front/side views | fe/viewer/SceneViewer.tsx, ViewerControls.tsx (ViewButtons) | Viewer page | — | fe/test/scene.test.ts, e2e/demo.spec.ts | screenshots 04, 06 | DONE |
+| REQ-009 | Boxes show class, object ID, confidence, frame and track | fe/viewer/SceneViewer.tsx (labels), ObjectPanel | Viewer | — | e2e viewer test | screenshot 06 | DONE |
+| REQ-010 | Toggles for points, boxes, labels, axes, grid and per-class visibility; legend and colour map | fe/viewer/ViewerControls.tsx (LayerToggles, Legend) | Viewer | — | fe/test/viewerControls.test.tsx | — | DONE |
+| REQ-011 | Selecting an object shows its metadata in a side panel | fe/viewer/ViewerControls.tsx (ObjectPanel) | Viewer | — | fe/test/viewerControls.test.tsx, e2e | screenshot 06 | DONE |
+| REQ-012 | Lightweight viewer is clearly labelled and its limits documented | Viewer banner ("points are generated…") | Viewer | — | e2e asserts banner text | README Limitations (Phase 8) | DONE (banner); README Phase 8 |
 
 ## C. QA rule engine
 
@@ -36,7 +36,7 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-017 | Overlap and suspicious-duplicate boxes, with thresholds and exclusions | be/qa/rules.py QA-012 + be/qa/geometry.py (BEV IoU) | Findings | params.exclude_class_pairs | t/qa/ | catalogue | DONE (Phase 3, tested) |
 | REQ-018 | Frame consistency, required attributes, allowed taxonomy, SOP rule set | be/qa/rules.py QA-013, be/qa/defaults.py | Findings | qa_rule_sets.config | t/qa/ | annotation-schema.md | DONE (Phase 3, tested) |
 | REQ-019 | Each finding carries severity, rule ID, object/frame reference, measured value, threshold, explanation and suggested action | be/qa/models.py Finding | Findings table and detail | qa_findings columns | t/test_qa_rules.py | api.md | DONE (Phase 3, tested) |
-| REQ-020 | Rule enable/disable, thresholds, severity levels, rule versioning | be/services/qa_runs.py | Rule settings page (admin) | qa_rule_sets (immutable versions), qa_rules | t/test_api.py | catalogue | PARTIAL (versioned API + tests done; admin UI in Phase 4/5) |
+| REQ-020 | Rule enable/disable, thresholds, severity levels, rule versioning | be/services/qa_runs.py | Rule settings page (admin) | qa_rule_sets (immutable versions), qa_rules | t/test_api.py | catalogue | DONE (API + tests; admin UI fe/pages/RuleSetsPage.tsx — edit creates a new version) |
 
 ## D. Workflow and reporting
 
@@ -45,9 +45,9 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-021 | Entities: projects, datasets, import runs, frames, objects, QA runs, findings, reviews | be/db/models.py | — | all tables | t/test_models.py | data-model.md | DONE (Phase 3, tested) |
 | REQ-022 | Statuses New, In Review, Accepted, Rejected, Fixed, Waived; record who changed status and when | be/services/review.py (state machine) | Finding detail | reviews, audit_events | t/test_review_transitions.py | api.md | DONE (Phase 3, tested) |
 | REQ-023 | Comment, assign owner, mark false positive, waive with mandatory reason, export | be/api/findings.py | Finding detail | comments, qa_findings.assignee_id, is_false_positive | t/test_api.py | api.md | DONE (Phase 3, tested) |
-| REQ-024 | Dashboard: total objects, errors by severity, rule and class, frame pass rate, trend by import, reviewer workload | be/api/dashboard.py | Dashboard page | aggregate queries | t/test_api.py | — | PARTIAL (API done + tested; UI Phase 4) |
+| REQ-024 | Dashboard: total objects, errors by severity, rule and class, frame pass rate, trend by import, reviewer workload | be/api/admin.py, fe/pages/DashboardPage.tsx | Dashboard page | aggregate queries | t/test_api.py, fe pages test, e2e | screenshot 01 | DONE |
 | REQ-025 | CSV and JSON export with run ID, dataset version, rule-set version and timestamp; respects displayed filters | be/services/reports.py | GET /reports/{run_id}, Export button | — | t/test_reports.py | api.md | DONE (Phase 3, tested) |
-| REQ-026 | Sample SOP checklist and calibration review page; the heuristic score is not called an industry metric | fe/pages/SopPage.tsx, docs/sop-checklist.md | SOP page | — | manual | sop-checklist.md | TODO |
+| REQ-026 | Sample SOP checklist and calibration review page; the heuristic score is not called an industry metric | fe/pages/SopPage.tsx | SOP page | — | manual | SOP page text | DONE |
 
 ## Data, API and security
 
@@ -72,12 +72,12 @@ Paths: `be/` = `backend/app/`, `fe/` = `frontend/src/`, `t/` = `backend/tests/`.
 | REQ-038 | Importer tests: malformed input, missing fields, units, duplicates, large-file limit | t/test_importers.py | DONE (Phase 3, tested) |
 | REQ-039 | API tests: permissions, pagination, validation, transitions, audit | t/test_api_*.py | DONE (Phase 3, tested) |
 | REQ-040 | Deterministic test: same dataset and same rule-set version give the same findings | t/test_qa_rules.py + t/test_api.py | DONE (Phase 3, tested) |
-| REQ-041 | Frontend tests: filters, review, error states, responsive layout | frontend vitest | TODO |
+| REQ-041 | Frontend tests: filters, review, error states, responsive layout | frontend vitest (17 tests: filters, review, import errors, viewer controls) + Playwright desktop/mobile | DONE |
 | REQ-042 | CI runs lint, type checks, unit tests and integration tests against a temporary Postgres | .github/workflows/ci.yml | TODO |
 | REQ-043 | Dockerfile and compose, migrations, seed data, reset process | Dockerfile, compose.yaml, scripts/ | PARTIAL (migrations, seed, reset-db done; Docker/compose in Phase 7) |
 | REQ-049 | MIT LICENSE file | LICENSE | DONE |
 | REQ-044 | README, architecture, ERD, API docs, rule catalogue, case study, limitations | docs/ | PARTIAL (Phase 1 docs) |
-| REQ-045 | Screenshots or demo of import → view → QA → review → report | docs/screenshots (Playwright) | TODO |
+| REQ-045 | Screenshots or demo of import → view → QA → review → report | docs/screenshots 01–07, generated by frontend/e2e/demo.spec.ts | DONE |
 | REQ-046 | Live deployment, linked only after it is verified | Render (API + static frontend) + Neon (Postgres), free tiers; render.yaml | TODO (Phase 7; user creates accounts with GitHub login) |
-| REQ-047 | Accessible UI states: loading, empty, success, validation error, server error, mobile | fe/components/states | TODO |
+| REQ-047 | Accessible UI states: loading, empty, success, validation error, server error, mobile | fe/components/States.tsx (Loading/Empty/ErrorState), validation errors on import, mobile menu (e2e @mobile) | DONE |
 | REQ-048 | Structured logs, pagination, health and readiness | be/core/logging.py | DONE (JSON logs + request id, pagination ≤200, /health, /ready; tested) |

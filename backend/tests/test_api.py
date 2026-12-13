@@ -54,7 +54,9 @@ def test_expired_and_forged_tokens_rejected(api: Api) -> None:
     secret = get_settings().jwt_secret.get_secret_value()
     expired = jwt.encode({"sub": "1", "exp": int(time.time()) - 10}, secret, algorithm="HS256")
     forged = jwt.encode(
-        {"sub": "1", "exp": int(time.time()) + 600}, "wrong-secret", algorithm="HS256"
+        {"sub": "1", "exp": int(time.time()) + 600},
+        "wrong-secret-of-adequate-length-0123456789",
+        algorithm="HS256",
     )
     for tok in (expired, forged):
         r = api.client.get("/api/v1/datasets", headers={"Authorization": f"Bearer {tok}"})
@@ -174,6 +176,15 @@ def test_frame_endpoint(api: Api) -> None:
         ).status_code
         == 404
     )
+
+
+def test_frame_indices(api: Api) -> None:
+    vid = api.import_sample().json()["dataset_version_id"]
+    r = api.client.get(f"/api/v1/dataset-versions/{vid}/frame-indices", headers=api.h("viewer"))
+    assert r.status_code == 200
+    assert r.json()[:3] == [0, 1, 2] and 25 not in r.json() and len(r.json()) == 39
+    missing = api.client.get("/api/v1/dataset-versions/999/frame-indices", headers=api.h("viewer"))
+    assert missing.status_code == 404
 
 
 def test_dataset_summary(api: Api) -> None:

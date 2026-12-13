@@ -177,6 +177,19 @@ def get_import_run(run_id: int, db: DbSession, _: CurrentUser) -> ImportRun:
     return run
 
 
+@router.get("/dataset-versions/{version_id}/frame-indices", response_model=list[int])
+def get_frame_indices(version_id: int, db: DbSession, _: CurrentUser) -> list[int]:
+    if db.get(DatasetVersion, version_id) is None:
+        raise HTTPException(status_code=404, detail="Dataset version not found")
+    return list(
+        db.scalars(
+            select(Frame.frame_index)
+            .where(Frame.dataset_version_id == version_id)
+            .order_by(Frame.frame_index)
+        )
+    )
+
+
 @router.get("/dataset-versions/{version_id}/frames/{frame_index}", response_model=FrameOut)
 def get_frame(version_id: int, frame_index: int, db: DbSession, _: CurrentUser) -> FrameOut:
     if db.get(DatasetVersion, version_id) is None:
