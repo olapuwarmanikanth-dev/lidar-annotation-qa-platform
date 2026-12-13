@@ -4,8 +4,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_JWT_SECRET = "change-me-in-env"  # noqa: S105 - placeholder, rejected in production
 
 
 class Settings(BaseSettings):
@@ -15,7 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/lidarqa"
     data_dir: Path = Path("data")
 
-    jwt_secret: SecretStr = SecretStr("change-me-in-env")
+    jwt_secret: SecretStr = SecretStr(DEFAULT_JWT_SECRET)
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=30, ge=1, le=24 * 60)
 
@@ -34,6 +36,19 @@ class Settings(BaseSettings):
     test_database_url: str | None = None
 
     log_level: str = "INFO"
+
+    @model_validator(mode="after")
+    def _production_guard(self) -> "Settings":
+        """Refuse to start a production instance with development-grade settings."""
+        if self.app_env == "production":
+            secret = self.jwt_secret.get_secret_value()
+            if secret == DEFAULT_JWT_SECRET or len(secret) < 32:
+                raise ValueError(
+                    "JWT_SECRET must be a random value of at least 32 characters in production"
+                )
+            if "*" in self.cors_origins:
+                raise ValueError("CORS_ORIGINS must list explicit origins in production")
+        return self
 
     @property
     def uploads_dir(self) -> Path:

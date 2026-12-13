@@ -96,6 +96,9 @@ async def import_dataset(
     data = await _read_limited(file, settings.max_upload_mb * _CHUNK)
     if not data:
         raise HTTPException(status_code=422, detail="File is empty")
+    if b"\x00" in data[:_CHUNK]:
+        # NUL bytes never occur in UTF-8 JSON/CSV text; reject binaries before storing them.
+        raise HTTPException(status_code=415, detail="File looks binary; expected UTF-8 JSON or CSV")
     try:
         return imports.import_file(
             db, settings, user, project_id, dataset_name.strip(), filename, data
