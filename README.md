@@ -82,7 +82,7 @@ Prerequisites: Python 3.12, Node 22+, PostgreSQL 16 with two empty databases (fo
 # backend
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -c requirements.lock -e ".[dev]"
+pip install -c requirements.lock -e ".[dev,ai]"     # ai = Anthropic SDK; tests use it with a mocked transport
 cp ../.env.example .env                              # set DATABASE_URL, TEST_DATABASE_URL, JWT_SECRET, DEMO_PASSWORD
 python -m app.cli reset-db --yes                     # migrate + seed (wipes DATABASE_URL)
 uvicorn app.main:app --reload                        # http://localhost:8000/docs
