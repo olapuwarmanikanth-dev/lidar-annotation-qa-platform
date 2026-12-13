@@ -26,7 +26,7 @@ It is a single deployable backend plus a static frontend, with no microservices.
 | `backend/app/db` | SQLAlchemy 2.0 models, session, Alembic migrations |
 | `backend/app/core` | Config (pydantic-settings), security (JWT, password hashing), rate limiting, logging |
 | `frontend/src` | Pages: Login, Dashboard, Datasets, Import, Viewer, Findings, Rule sets, Audit, SOP |
-| `scripts/` | Synthetic data generator, seed, reset, demo runner |
+| `backend/app/cli.py` | Command line: `generate` (synthetic data), `seed`, `reset-db --yes` |
 
 ## Key flows
 
@@ -51,18 +51,20 @@ It is a single deployable backend plus a static frontend, with no microservices.
 
 ```
 backend/
-  app/{api,core,db,importers,qa,services}/
-  alembic/
-  tests/{qa/, fixtures/}
-  pyproject.toml
+  app/{api,ai,core,db,importers,qa,services}/   cli.py  seed.py  synthetic.py  main.py
+  alembic/            migrations
+  tests/              pytest (rules, importers, API, AI, security, migrations)
+  Dockerfile  docker-entrypoint.sh  pyproject.toml  requirements.lock
 frontend/
-  src/{pages,components,viewer,api}/
-scripts/  generate_synthetic.py  seed_demo_data.py  reset_db.py
+  src/{pages,components,viewer,api,auth,hooks,test}/
+  e2e/                Playwright end-to-end tests (also produce docs/screenshots)
+  Dockerfile  nginx.conf.template
+sample_data/          synthetic scene (JSON, CSV) and the injected-defects manifest
 docs/
 .github/workflows/ci.yml
-Dockerfile  compose.yaml  .env.example  README.md  LICENSE (MIT)
+compose.yaml  render.yaml  .env.example  README.md  LICENSE (MIT)
 ```
 
 ## Runtime targets
 
-Python 3.12, Node 24 LTS, PostgreSQL 16.
+Python 3.12, Node 22 or later (CI uses 22), PostgreSQL 16.

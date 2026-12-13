@@ -50,4 +50,4 @@ A finding traces back as `qa_run → (dataset_version.source_sha256, importer_ve
 
 ## Reset
 
-`python scripts/reset_db.py` drops and recreates the schema through Alembic, then seeds roles, demo users and the synthetic dataset.
+`python -m app.cli reset-db --yes` (run from `backend/`) drops and recreates the schema through Alembic, then seeds roles, demo users and the synthetic dataset.
