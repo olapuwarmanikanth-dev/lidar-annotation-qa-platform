@@ -12,6 +12,7 @@ export default defineConfig({
   build: { chunkSizeWarningLimit: 1200 },
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"], // e2e/ belongs to Playwright
     setupFiles: ["./src/test/setup.ts"],
     css: false,
   },
