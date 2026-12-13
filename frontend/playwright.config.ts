@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 
 /**
@@ -14,7 +15,7 @@ const backendEnv = {
   DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
   DEMO_PASSWORD,
   DATA_DIR: path.join(backendDir, "data-e2e"),
-  JWT_SECRET: "e2e-only-secret-not-used-anywhere-else-0123456789",
+  JWT_SECRET: randomBytes(32).toString("hex"), // fresh per test run
   CORS_ORIGINS: '["http://localhost:5173"]',
   AI_PROVIDER: "mock",
 };

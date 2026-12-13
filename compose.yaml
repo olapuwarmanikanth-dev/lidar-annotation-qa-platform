@@ -1,0 +1,50 @@
+# Local full stack: Postgres + API + web. Usage:
+#   cp .env.example .env   # then set JWT_SECRET (>= 32 chars) and DEMO_PASSWORD
+#   docker compose up --build
+#   open http://localhost:8080
+name: lidar-qa
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lidarqa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lidarqa-local-only}
+      POSTGRES_DB: lidarqa
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lidarqa -d lidarqa"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://lidarqa:${POSTGRES_PASSWORD:-lidarqa-local-only}@db:5432/lidarqa
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (>= 32 random characters) in .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD in .env}
+      CORS_ORIGINS: '["http://localhost:8080"]'
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SEED_ON_START: "true"
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - uploads:/app/data
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    environment:
+      API_UPSTREAM: http://api:8000
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+  uploads:

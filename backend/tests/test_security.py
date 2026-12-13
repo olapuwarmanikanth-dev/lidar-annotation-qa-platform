@@ -125,3 +125,16 @@ def test_request_logs_are_json_and_never_contain_tokens(
     line = json.loads(JsonFormatter().format(records[-1]))
     assert line["path"] == "/api/v1/auth/me" and line["status"] == 200 and line["request_id"]
     assert token not in caplog.text and "Authorization" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgres://u:p@ep-x.neon.tech/db?sslmode=require",
+        "postgresql://u:p@ep-x.neon.tech/db?sslmode=require",
+        "postgresql+psycopg://u:p@ep-x.neon.tech/db?sslmode=require",
+    ],
+)
+def test_hosted_database_urls_use_psycopg3(url: str) -> None:
+    s = Settings(database_url=url, _env_file=None)  # type: ignore[call-arg]
+    assert s.database_url == "postgresql+psycopg://u:p@ep-x.neon.tech/db?sslmode=require"
