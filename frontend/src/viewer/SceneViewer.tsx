@@ -55,13 +55,12 @@ function PointCloud({ objects, frameIndex }: { objects: Annotation[]; frameIndex
   );
 }
 
-function Box({ o, flagged, selected, showLabel, onSelect }: {
+function Box({ o, flagged, selected, showLabel, onSelect, labelLayer }: {
   o: Annotation;
   flagged: boolean;
   selected: boolean;
   showLabel: boolean;
-  onSelect: (id: string) => void;
-}) {
+  onSelect: (id: string) => void; labelLayer: React.RefObject<HTMLElement> }) {
   const [l, w, h] = o.size.map((v) => Math.max(v, 0.02));
   const color = selected ? "#ffffff" : flagged ? "#ff1744" : classColor(o.class_name);
   const edges = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(l, w, h)), [l, w, h]);
@@ -86,7 +85,7 @@ function Box({ o, flagged, selected, showLabel, onSelect }: {
         <meshBasicMaterial color={color} />
       </mesh>
       {showLabel && (
-        <Html position={[0, 0, h / 2 + 0.4]} center className="box-label" zIndexRange={[10, 0]}>
+        <Html portal={labelLayer} position={[0, 0, h / 2 + 0.4]} center className="box-label" zIndexRange={[10, 0]}>
           {o.class_name} · {o.object_id}
           {flagged ? " ⚠" : ""}
         </Html>
@@ -97,9 +96,14 @@ function Box({ o, flagged, selected, showLabel, onSelect }: {
 
 export default function SceneViewer(p: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null);
+  // drei <Html> labels go into this layer, which we own. By default drei appends them to the
+  // canvas' event container and removes them on unmount, which can race with React removing that
+  // container ("removeChild: the node to be removed is not a child") when leaving the viewer.
+  const labelLayer = useRef<HTMLDivElement>(null!);
   const visible = p.objects.filter((o) => !p.hiddenClasses.has(o.class_name));
   return (
-    <Canvas
+    <div className="scene-wrap">
+      <Canvas
       className="scene-canvas"
       camera={{ fov: 50, near: 0.1, far: 2000, up: [0, 0, 1] }}
       onPointerMissed={() => p.onSelect(null)}
@@ -120,8 +124,11 @@ export default function SceneViewer(p: Props) {
             selected={p.selected === o.object_id}
             showLabel={p.layers.labels}
             onSelect={p.onSelect}
+            labelLayer={labelLayer}
           />
         ))}
-    </Canvas>
+      </Canvas>
+      <div ref={labelLayer} className="scene-labels" />
+    </div>
   );
 }

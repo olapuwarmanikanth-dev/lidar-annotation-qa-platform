@@ -33,7 +33,7 @@ test("import → view → QA → review → report", async ({ page }) => {
   // Run QA on the new dataset → lands on findings
   const row = page.getByRole("row", { name: /synthetic-urban-csv/ });
   await row.getByRole("button", { name: "Run QA" }).click();
-  await expect(page.getByRole("heading", { name: "Findings" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Findings", exact: true })).toBeVisible();
   await expect(page.getByText(/^Page 1 of 1 · 17 findings$/)).toBeVisible();
 
   // Triage a finding
@@ -115,6 +115,6 @@ test("mobile layout @mobile", async ({ page }) => {
   await expect(menu).toBeVisible();
   await menu.click();
   await page.getByRole("link", { name: "Findings", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Findings" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Findings", exact: true })).toBeVisible();
   await page.screenshot({ path: `${shots}/07-mobile-findings.png`, fullPage: true });
 });
