@@ -5,6 +5,8 @@
 ![TypeScript](https://img.shields.io/badge/typescript-strict-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo:** https://lidar-qa-web.onrender.com — Free plan: the first request after a quiet period can take 30–60 seconds while the service wakes up. Demo credentials are not published; run the project locally (see [Run it](#run-it)) to sign in with your own `DEMO_PASSWORD`.
+
 A full-stack quality-assurance tool for 3D LiDAR bounding-box annotations. It imports labelled frames, runs 13 deterministic QA rules (geometry, taxonomy, tracking consistency, temporal jumps, overlaps, required attributes), and gives reviewers a 3D viewer plus an audited review workflow. Reports export as CSV or JSON. An optional AI assistant suggests a triage decision, and a reviewer must confirm it.
 
 > **All bundled data is synthetic.** It comes from a seeded generator (`app/synthetic.py`). No real sensor data, employer data or client data is used.
@@ -119,7 +121,7 @@ Some tests worth a look:
 - Imports are synchronous and capped at 20 MB, 2,000 frames and 200,000 objects. A background queue is not implemented.
 - The rate limiter is in-memory, so it only works for a single instance. There are no refresh tokens and no self-service signup.
 - The AI adapter is covered by tests with a mocked transport. A live model call has not been verified here, because it needs your own API key.
-- **Not deployed yet.** `render.yaml` and [docs/deployment.md](docs/deployment.md) describe a Render + Neon free-tier deployment. A live link will be added only after it is verified.
+- **Live demo** on Render (free plan) with Neon Postgres: https://lidar-qa-web.onrender.com. Verified 2026-12-17: site loads, API `/ready` reports ready, demo sign-in works. Free-plan services sleep when idle, and the local disk is not persistent.
 - The heuristic "frame pass rate" is a review aid, not an industry accuracy metric.
 
 ## Demo walkthrough
