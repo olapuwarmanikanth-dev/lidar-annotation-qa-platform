@@ -20,7 +20,7 @@ CI runs exactly this stack (`docker` job in `.github/workflows/ci.yml`). It sign
 
 ## Hosted demo: Render + Neon (free tiers)
 
-**Status: not deployed yet.** It needs accounts owned by the repository owner. `render.yaml` is a Blueprint for it:
+**Status: live** at https://lidar-qa-web.onrender.com (verified 2026-12-17: site 200, API `/ready` ready, demo sign-in works). `render.yaml` is the Blueprint; to deploy your own copy:
 
 1. Create a free Postgres database on [Neon](https://neon.tech) and copy its connection string (`postgresql://...?sslmode=require`). The app converts it to the psycopg 3 driver.
 2. In [Render](https://render.com), choose **New → Blueprint** and select this repository. Render reads `render.yaml` and asks for:

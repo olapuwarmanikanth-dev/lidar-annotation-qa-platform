@@ -1,5 +1,5 @@
 # Render Blueprint: API (Docker, free plan) + static frontend. Postgres is external (Neon free tier).
-# Not yet deployed or verified. On first sync Render asks for the `sync: false` values.
+# Live at https://lidar-qa-web.onrender.com (verified 2026-12-17). On first sync Render asks for the `sync: false` values.
 services:
   - type: web
     name: lidar-qa-api
