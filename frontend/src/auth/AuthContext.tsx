@@ -6,6 +6,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  guestLogin: () => Promise<void>;
   logout: () => void;
   can: (...roles: Role[]) => boolean;
 }
@@ -30,18 +31,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const t = await request<{ access_token: string }>("/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    });
+  const signIn = useCallback(async (path: string, body: unknown) => {
+    const t = await request<{ access_token: string }>(path, { method: "POST", body: JSON.stringify(body) });
     tokenStore.set(t.access_token);
     setUser(await request<User>("/api/v1/auth/me"));
   }, []);
 
+  const login = useCallback(
+    async (email: string, password: string) => signIn("/api/v1/auth/login", { email, password }),
+    [signIn],
+  );
+  const guestLogin = useCallback(async () => signIn("/api/v1/auth/guest", {}), [signIn]);
+
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, logout, can: (...roles) => !!user && roles.includes(user.role) }),
-    [user, loading, login, logout],
+    () => ({ user, loading, login, guestLogin, logout, can: (...roles) => !!user && roles.includes(user.role) }),
+    [user, loading, login, guestLogin, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

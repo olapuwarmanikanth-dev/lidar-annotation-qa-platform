@@ -49,7 +49,16 @@ export function Layout() {
         <p className="nav-note">Portfolio demo · all bundled data is synthetic</p>
       </nav>
       <main id="main" className="content" tabIndex={-1}>
+        {user?.is_guest && (
+          <p className="guest-banner" role="note">
+            Guest demo: read-only. Reviewing, commenting and imports are turned off. All scenes are synthetic.
+          </p>
+        )}
         <Outlet />
+        <footer className="app-credit">
+          Created and maintained by Manikanth Olapuwar ·{" "}
+          <a href="https://github.com/olapuwarmanikanth-dev/lidar-annotation-qa-platform">Source on GitHub</a> · MIT License
+        </footer>
       </main>
     </div>
   );

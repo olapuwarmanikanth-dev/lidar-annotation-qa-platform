@@ -1,0 +1,10 @@
+{
+  "project_id": "lidar-annotation-qa-platform",
+  "name": "LiDAR Annotation QA Platform",
+  "creator": "Manikanth Olapuwar",
+  "official_repository": "https://github.com/olapuwarmanikanth-dev/lidar-annotation-qa-platform",
+  "version": "0.1.0",
+  "first_published": "2026-12-13",
+  "first_commit": "ec83fbedc9da40d027e1a11bc2b81ef9a1052573",
+  "license": "MIT"
+}

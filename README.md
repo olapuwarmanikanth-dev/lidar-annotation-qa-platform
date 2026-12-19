@@ -7,6 +7,8 @@
 
 **Live demo:** https://lidar-qa-web.onrender.com — Free plan: the first request after a quiet period can take 30–60 seconds while the service wakes up. Demo credentials are not published; run the project locally (see [Run it](#run-it)) to sign in with your own `DEMO_PASSWORD`.
 
+**Guest access:** a read-only guest sign-in ("Explore as a guest", no password, every write refused by the server) is implemented and tested; see [docs/security.md](docs/security.md#read-only-guest-demo). It is switched on with `GUEST_DEMO_ENABLED=true` and is not yet enabled on the live demo above.
+
 A full-stack quality-assurance tool for 3D LiDAR bounding-box annotations. It imports labelled frames, runs 13 deterministic QA rules (geometry, taxonomy, tracking consistency, temporal jumps, overlaps, required attributes), and gives reviewers a 3D viewer plus an audited review workflow. Reports export as CSV or JSON. An optional AI assistant suggests a triage decision, and a reviewer must confirm it.
 
 > **All bundled data is synthetic.** It comes from a seeded generator (`app/synthetic.py`). No real sensor data, employer data or client data is used.
@@ -127,6 +129,20 @@ Some tests worth a look:
 ## Demo walkthrough
 
 See [docs/demo-script.md](docs/demo-script.md): a five-minute path through import, viewer, QA, review, AI triage, export and audit.
+
+## Troubleshooting
+
+- `pip install` refuses the package: the backend needs Python 3.12 exactly (`requires-python = ">=3.12,<3.13"`).
+- `connection refused` from the API or tests: check that PostgreSQL 16 is running and that `DATABASE_URL` (and `TEST_DATABASE_URL` for tests) point to it. The Docker option starts its own database.
+- `DEMO_PASSWORD is not set (see .env.example)`: seeding needs `DEMO_PASSWORD` in `.env` or the environment.
+- `JWT_SECRET must be a random value of at least 32 characters in production`: with `APP_ENV=production` the API refuses a short or default secret. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`.
+- The UI loads but every request fails: the Vite dev server proxies `/api` to `http://localhost:8000`. Start the API first, or set `API_PORT` if it runs on another port.
+
+## Creator
+
+Created and maintained by **Manikanth Olapuwar**: [LinkedIn](https://www.linkedin.com/in/manikanth-olapuwar-6aa813324)
+
+Official repository: https://github.com/olapuwarmanikanth-dev/lidar-annotation-qa-platform. © 2026 Manikanth Olapuwar. See the [license](LICENSE) for permitted use and redistribution, and [NOTICE](NOTICE) and [PROVENANCE.md](PROVENANCE.md) for attribution and how to check a copy's origin.
 
 ## License
 

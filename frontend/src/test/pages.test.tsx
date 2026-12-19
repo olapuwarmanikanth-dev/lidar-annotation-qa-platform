@@ -155,3 +155,42 @@ describe("Layout", () => {
     expect(screen.queryByRole("link", { name: "Audit log" })).not.toBeInTheDocument();
   });
 });
+
+describe("guest demo", () => {
+  it("signs in as a read-only guest from the sign-in page", async () => {
+    const calls = mockApi(({ method, url }) => {
+      if (url.endsWith("/auth/guest") && method === "GET") return { json: { enabled: true } };
+      if (url.endsWith("/auth/guest") && method === "POST") return { json: { access_token: "g", expires_in: 1800 } };
+      if (url.endsWith("/auth/me")) return { json: { ...ME, role: "viewer", is_guest: true } };
+      return undefined;
+    });
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Explore as a guest (read-only)" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/auth/guest"))).toBe(true));
+  });
+
+  it("shows no guest button when guest mode is off", async () => {
+    mockApi(({ url }) => (url.endsWith("/auth/guest") ? { json: { enabled: false } } : undefined));
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: /guest/ })).toBeNull());
+  });
+
+  it("labels a guest session as read-only", async () => {
+    mockApi(({ url }) => (url.endsWith("/auth/me") ? { json: { ...ME, role: "viewer", is_guest: true } } : undefined));
+    withApp(<Layout />);
+    expect(await screen.findByRole("note")).toHaveTextContent("Guest demo: read-only");
+  });
+});
