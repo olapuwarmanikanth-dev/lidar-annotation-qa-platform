@@ -8,6 +8,9 @@ from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request, status
 
+from app.core.client_ip import client_ip
+from app.core.config import get_settings
+
 
 class RateLimiter:
     def __init__(self) -> None:
@@ -37,7 +40,7 @@ def rate_limit(bucket: str, limit: int, window_s: float = 60.0):  # type: ignore
     """FastAPI dependency factory: limit requests per client IP for a bucket."""
 
     def _dep(request: Request) -> None:
-        client = request.client.host if request.client else "unknown"
+        client = client_ip(request, get_settings().trusted_proxy_hops)
         if not limiter.check(f"{bucket}:{client}", limit, window_s):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,

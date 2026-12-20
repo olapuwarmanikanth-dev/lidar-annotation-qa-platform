@@ -14,6 +14,8 @@ export interface User {
   email: string;
   full_name: string;
   role: Role;
+  /** Signed in through the read-only guest demo. */
+  is_guest?: boolean;
 }
 
 export interface Project {

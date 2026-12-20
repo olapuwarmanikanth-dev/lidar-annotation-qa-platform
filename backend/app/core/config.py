@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = SecretStr(DEFAULT_JWT_SECRET)
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=30, ge=1, le=24 * 60)
+    # Proxies in front of the API that append to X-Forwarded-For (see app/core/client_ip.py).
+    # 0 ignores the header. Set it only to the number of proxies the deployment really has.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
+
+    # Read-only guest access for a public demo (off by default). The guest signs in as an
+    # existing user whose role is viewer, and every write is refused (20 guest sign-ins per
+    # minute per client).
+    guest_demo_enabled: bool = False
+    guest_demo_email: str = "viewer@demo.local"
 
     max_upload_mb: int = Field(default=20, ge=1, le=200)
     max_frames_per_import: int = 2_000

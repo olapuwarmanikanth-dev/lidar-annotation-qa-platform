@@ -68,3 +68,7 @@ compose.yaml  render.yaml  .env.example  README.md  LICENSE (MIT)
 ## Runtime targets
 
 Python 3.12, Node 22 or later (CI uses 22), PostgreSQL 16.
+
+---
+
+Created and maintained by Manikanth Olapuwar. Official repository: https://github.com/olapuwarmanikanth-dev/lidar-annotation-qa-platform. See [NOTICE](../NOTICE).

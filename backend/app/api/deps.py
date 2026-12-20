@@ -7,10 +7,11 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, HTTPException, Query, status
+from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import decode_access_token
 from app.db.models import User
 from app.db.session import get_db
@@ -18,8 +19,17 @@ from app.db.session import get_db
 DbSession = Annotated[Session, Depends(get_db)]
 _bearer = HTTPBearer(auto_error=False)
 
+# A guest token may only read; every other method is refused before any route runs.
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def is_guest(request: Request) -> bool:
+    """True when the request was authenticated with a read-only guest token."""
+    return bool(getattr(request.state, "guest", False))
+
 
 def get_current_user(
+    request: Request,
     db: DbSession,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> User:
@@ -38,6 +48,17 @@ def get_current_user(
     user = db.get(User, user_id)
     if user is None or not user.is_active:
         raise unauthorized
+    if payload.get("guest") is True:
+        s = get_settings()
+        # Turning guest mode off, or pointing it at another account, revokes guest tokens.
+        if not s.guest_demo_enabled or user.email.lower() != s.guest_demo_email.lower():
+            raise unauthorized
+        if request.method not in SAFE_METHODS:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="The guest demo is read-only. Run the project locally to make changes.",
+            )
+        request.state.guest = True
     return user
 
 
