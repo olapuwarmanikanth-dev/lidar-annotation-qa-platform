@@ -73,7 +73,7 @@ describe("LoginPage", () => {
       </MemoryRouter>,
     );
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.click(await screen.findByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Enter your email and password");
     await user.type(screen.getByLabelText("Password"), "wrong");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
@@ -171,7 +171,8 @@ describe("guest demo", () => {
         </AuthProvider>
       </MemoryRouter>,
     );
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Explore as a guest (read-only)" }));
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Enter the demo" }));
+    expect(screen.queryByLabelText("Password")).toBeNull();
     await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/auth/guest"))).toBe(true));
   });
 
