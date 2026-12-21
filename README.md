@@ -9,6 +9,8 @@
 
 **Guest access:** a read-only guest sign-in (no password, every write refused by the server) is implemented and tested; see [docs/security.md](docs/security.md#read-only-guest-demo). It is switched on with `GUEST_DEMO_ENABLED=true` and is enabled on the live demo above: the sign-in page shows only a demo picker; choose "Guest (read-only)" and press "Enter the demo". The email and password form appears when guest mode is off (for example, a local run), or with `?password=1` on the sign-in page.
 
+**No coding? Customize LiDAR Annotation QA in your browser:** [open the chat customizer](https://olapuwarmanikanth-dev.github.io/project-guide/customize/?project=lidar-qa) (English, Telugu, Hindi, Tamil, Kannada). Tell it your name and brand colour, check the plan and download your own copy as a ZIP. It is built inside your browser; nothing is uploaded.
+
 A full-stack quality-assurance tool for 3D LiDAR bounding-box annotations. It imports labelled frames, runs 13 deterministic QA rules (geometry, taxonomy, tracking consistency, temporal jumps, overlaps, required attributes), and gives reviewers a 3D viewer plus an audited review workflow. Reports export as CSV or JSON. An optional AI assistant suggests a triage decision, and a reviewer must confirm it.
 
 > **All bundled data is synthetic.** It comes from a seeded generator (`app/synthetic.py`). No real sensor data, employer data or client data is used.
